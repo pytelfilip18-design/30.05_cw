@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top:100px;
+            font-size: large;
+
+        }
+        .form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+
+        }
+        input {
+            margin-left:30px;
+            font-size: large;
+        }
+        button {
+            font-size: large;
+            width:300px;
+            color:yellowgreen;
+            border:1px solid yellowgreen;
+            padding:12px;
+            border-radius: 12px;
+            background-color: white;
+            transition: 0.2s linear background-color,0.2s linear border-color, 0.2s linear color, 0.1s linear scale ;
+        }
+        button:hover {
+            background-color: yellowgreen;
+            border-color: white;
+            color:white;
+        }
+        button:active {
+            scale: 0.95;
+        }
+        .schemat {
+            margin:15px;
+            display: flex;
+            width: 1500px;
+            gap:30px;
+        }
+        .day {
+            display: flex;
+            flex-direction: column;
+            gap:0px;
+            height: 200px;
+            width:300px;
+            background-color: yellowgreen;
+            border-radius: 12px;
+            padding:10px;
+            transition: opacity 1s linear, 0.2s linear scale;
+            
+
+        }
+        .day:hover {
+            scale: 1.08;
+        }
+        .line {
+            width:0;
+            height: 2px;
+            background-color: yellowgreen;
+
+        }
+        .card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .none {
+            opacity:0;
+            
+        }
+
+        @property --width {
+            syntax: "<length>";
+            initial-value: 0px;
+            inherits: false;
+        }
+        @keyframes linia {
+            from {
+                --width: 0px;
+            }
+            to {
+                --width:1500px;
+            }
+        }
+        .line_active {
+            width:var(--width);
+            animation: linia 5s linear forwards 1 ;
+        }
+        .day_active {
+            opacity:1;
+        }
+
+        
+        
+        
+        
+        
+        
+        
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="form">
+            <div class="inp1">
+                <label for="country">podaj kod kraju</label> <input type="text" id="country"> 
+            </div>
+            <div class="inp2">
+                <label for="city">podaj miasto</label> <input type="text" id="city">
+            </div>
+                <button>Sprawdź</button>
+       </div>
+       <div class="schemat">
+            
+            <div class="day1 day none">
+                <h4>Dzień: 1</h4>
+                <p>Temperatura: <span class="span_temp span"></span></p>
+                <p>Pogoda: <span class="span_weather span"></span></p>
+            </div>
+            <div class="day2 day none">
+                <h4>Dzień: 2</h4>
+                <p>Temperatura: <span class="span_temp span"></span></p>
+                <p>Pogoda: <span class="span_weather span"></span></p>
+            </div>
+            <div class="day3 day none">
+                <h4>Dzień: 3</h4>
+                <p>Temperatura: <span class="span_temp span"></span></p>
+                <p>Pogoda: <span class="span_weather span"></span></p>
+            </div>
+            
+            
+            
+            <div class="day4 day none">
+                <h4>Dzień: 4</h4>
+                <p>Temperatura: <span class="span_temp span"></span></p>
+                <p>Pogoda: <span class="span_weather span"></span></p>
+            </div>
+            <div class="day5 day none">
+                <h4>Dzień: 5</h4>
+                <p>Temperatura: <span class="span_temp span"></span></p>
+                <p>Pogoda: <span class="span_weather span"></span></p>
+            </div>
+            
+
+          
+        </div>
+            <div class="line none">
+
+            </div>  
+
+        <p id="check"></p>
+    </div>
+
+    <script>
+
+        const btn = document.querySelector('button')
+        const input_country = document.querySelector('#country')
+        const input_city = document.querySelector('#city')
+        const temps = document.querySelectorAll('.span_temp')
+        const weathers = document.querySelectorAll('.span_weather')
+        const line = document.querySelector('.line')
+        const days = document.querySelectorAll('.day')
+        
+        const check = document.querySelector('#check')
+        async function get() {
+        const country = input_country.value.trim()
+        const city = input_city.value.trim()
+        const key = "TWÓJ_KLUCZ_API"
+        const url = `https://api.openweathermap.org/data/2.5/forecast?q=${city},${country}&appid=${key}&units=metric&lang=pl`            
+            try {
+               const zapytanie = await fetch(url)
+               if(zapytanie.ok) {
+               check.textContent = ''
+               const dane = await zapytanie.json()
+               const dni = dane.list.filter(el => {
+                const [day, hour] = el.dt_txt.split(' ')
+                return hour == "12:00:00"
+               })
+               console.log(dni)
+               dni.forEach((element, index) => {
+                  temps[index].textContent = element.main.temp
+                  weathers[index].textContent = element.weather[0].description
+                  
+                  
+               });  
+               
+            
+               
+               
+               line.classList.add('line_active')  
+               line.classList.remove('none')  
+               for(let i = 1; i <= 5;i++) {
+                setTimeout(() => {days[i - 1].classList.remove('none')},1000 * i)
+                setTimeout(() => {days[i - 1].classList.add('day_active')},1000 * i)
+                
+               }
+
+               }else {
+                console.log('nie działa')
+                check.textContent = "podano nieprawidłowe dane"
+               }
+
+            } catch (error) {
+                console.log(error)
+                check.textContent = "podano nieprawidłowe dane"
+            }
+            
+        }
+        btn.addEventListener('click', get)
+        
+    </script>
+</body>
+</html>
